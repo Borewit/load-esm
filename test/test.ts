@@ -52,7 +52,8 @@ describe('loadEsm', function () {
     });
 
     it('should reject, not throw, on an invalid base', async function () {
-      const promise = loadEsm('./mock.mjs', 'file://');
+      // 'file://[' fails URL parsing, where 'file://' is accepted as 'file:///'
+      const promise = loadEsm('./mock.mjs', 'file://[');
       expect(promise).to.be.an.instanceOf(Promise);
       let caught: unknown;
       try {
@@ -61,6 +62,7 @@ describe('loadEsm', function () {
         caught = error;
       }
       expect(caught).to.be.an('error');
+      expect((caught as NodeJS.ErrnoException).code).to.equal('ERR_INVALID_URL');
     });
   });
 
