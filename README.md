@@ -72,17 +72,45 @@ import { loadEsm } from "load-esm";
 
 > Note: Because top‑level `await` isn’t available in CommonJS, examples use an async IIFE.
 
+### Loading a local ESM file
+
+Pass `__filename` as the second argument to import a file relative to your own module:
+
+```ts
+import { loadEsm } from "load-esm";
+
+(async () => {
+  const myModule = await loadEsm<typeof import("./my-module.mjs")>(
+    "./my-module.mjs",
+    __filename
+  );
+})();
+```
+
+Without the second argument, a relative path is resolved relative to the `load-esm` package itself, not relative to your file.
+
 ---
 
 ## API
 
 ```ts
-function loadEsm<T = unknown>(name: string): Promise<T>
+function loadEsm<T = any>(name: string, base?: string | URL): Promise<T>
 ```
 
 **Parameters**
 
-* `name` — Package name or file path to import.
+* `name` — What to import: a package name, a URL (such as `file:///path/to/module.mjs` or `node:fs`), or a relative path (starting with `./` or `../`) in combination with `base`.
+* `base` — Optional. Path or `file:` URL of the importing module, typically `__filename`. A relative `name` is resolved against it. To use a directory instead, end it with a path separator, for example `__dirname + path.sep`.
+
+`base` only affects relative paths. Package names are always resolved from the location of the `load-esm` package, which finds your dependencies in a regular `node_modules` layout.
+
+To import a file by absolute path, convert it to a URL first, which also works on Windows:
+
+```ts
+import { pathToFileURL } from "node:url";
+
+const myModule = await loadEsm(pathToFileURL("/path/to/module.mjs").href);
+```
 
 **Returns**
 
@@ -95,6 +123,10 @@ function loadEsm<T = unknown>(name: string): Promise<T>
 In CJS TypeScript projects (`"module": "commonjs"`), the TS compiler transpiles dynamic `import()` to `require()`, which **breaks** when the target is a pure ESM package.
 
 `load-esm` executes the `import()` **outside of TypeScript’s transpilation scope**, preserving native dynamic `import()` semantics at runtime. This keeps your code type‑safe while avoiding brittle workarounds (e.g., wrapping `import()` in `eval()`).
+
+### What about `"module": "node16"` or `"nodenext"`?
+
+With `"module": "node16"` or `"nodenext"` in your `tsconfig.json`, TypeScript leaves dynamic `import()` untouched in CommonJS files. A plain `await import("esm-module")` then works and is fully typed, so you don't need this utility. `load-esm` is for projects that stay on `"module": "commonjs"`.
 
 ### What about Node.js ≥ 22.12?
 
@@ -119,6 +151,7 @@ Since Node.js 22.12, `require` can load **some** ESM modules, but there are [doc
 * **`ERR_REQUIRE_ESM`**: Ensure you’re using `load-esm(...)` to import the ESM dependency from CJS code.
 * **`No "exports" main defined`**: Some packages only expose ESM entry points. Import them via `load-esm`.
 * **Type declarations**: Use the generic form `loadEsm<typeof import("pkg")>("pkg")` for typed access.
+* **`ERR_MODULE_NOT_FOUND` for a relative path**: Pass `__filename` as the second argument, see [Loading a local ESM file](#loading-a-local-esm-file).
 * **Top‑level await**: Wrap usage in an async IIFE in CJS.
 
 ---
