@@ -9,3 +9,5 @@ node_modules/
 .pnp.*
 .yarn
 yarn-error.log
+# Compiled tests:
+test/**/*.js
