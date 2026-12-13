@@ -12,7 +12,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-drafter-master
+  # Pull request dry-runs get their own group, so they cannot cancel a pending run that updates the draft.
+  group: release-drafter-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'master' }}
   cancel-in-progress: false
 
 jobs:
