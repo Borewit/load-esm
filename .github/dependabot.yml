@@ -16,6 +16,9 @@ updates:
       # Chai 5 and later are pure ESM; the tests are compiled to CommonJS and also run on Node.js 18
       - dependency-name: "chai"
         update-types: ["version-update:semver-major"]
+      # Keep the typings on the same major version as Chai
+      - dependency-name: "@types/chai"
+        update-types: ["version-update:semver-major"]
     groups:
       types:
         dependency-type: "development"

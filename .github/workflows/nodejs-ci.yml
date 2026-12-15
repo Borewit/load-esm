@@ -3,19 +3,25 @@ on:
   pull_request:
     branches: [ "master" ]
   push:
+    branches: [ "master" ]
 
 jobs:
 
   test:
 
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
 
     env:
       YARN_IGNORE_NODE: 1
 
     strategy:
       matrix:
+        os: [ubuntu-latest]
         node-version: [18.x, 20.x, 22.x, 24.x, 26.x]
+        include:
+          # File paths and file URLs differ on Windows
+          - os: windows-latest
+            node-version: 24.x
 
     steps:
 
