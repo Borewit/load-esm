@@ -148,7 +148,7 @@ Since Node.js 22.12, `require` can load **some** ESM modules, but there are [doc
 
 ## Troubleshooting
 
-* **`ERR_REQUIRE_ESM`**: Ensure you’re using `load-esm(...)` to import the ESM dependency from CJS code.
+* **`ERR_REQUIRE_ESM`**: Ensure you’re using `loadEsm(...)` to import the ESM dependency from CJS code.
 * **`No "exports" main defined`**: Some packages only expose ESM entry points. Import them via `load-esm`.
 * **Type declarations**: Use the generic form `loadEsm<typeof import("pkg")>("pkg")` for typed access.
 * **`ERR_MODULE_NOT_FOUND` for a relative path**: Pass `__filename` as the second argument, see [Loading a local ESM file](#loading-a-local-esm-file).

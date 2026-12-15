@@ -1,6 +1,7 @@
 name: Dependabot Pull Request
-
-on: pull_request_target
+# GitHub blocks pull_request_target on public repositories by default.
+# Workflows triggered by Dependabot on pull_request may raise the token permissions below.
+on: pull_request
 
 permissions:
   contents: read
@@ -21,13 +22,16 @@ jobs:
         with:
           github-token: "${{ secrets.GITHUB_TOKEN }}"
 
-      - name: Label development-only updates
+      - name: Label development-only dependencies
         if: ${{ steps.dependabot-metadata.outputs.dependency-type == 'direct:development' }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
-        run: |
-          gh pr edit "$PR_URL" --add-label dev-dependencies
-          if gh pr view "$PR_URL" --json labels --jq '.labels[].name' | grep -qx dependencies; then
-            gh pr edit "$PR_URL" --remove-label dependencies
-          fi
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const issue_number = context.payload.pull_request.number;
+            const {owner, repo} = context.repo;
+            await github.rest.issues.addLabels({owner, repo, issue_number, labels: ['dev-dependencies']});
+            try {
+              await github.rest.issues.removeLabel({owner, repo, issue_number, name: 'dependencies'});
+            } catch (error) {
+              if (error.status !== 404) throw error;
+            }
