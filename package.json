@@ -69,7 +69,7 @@
     "@types/chai": "^5.0.1",
     "@types/mocha": "^10.0.10",
     "@types/node": "^22.10.2",
-    "chai": "^4.3.4",
+    "chai": "^4.5.0",
     "mocha": "^11.0.1",
     "typescript": "^5.7.2"
   }
