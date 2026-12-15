@@ -1,0 +1,34 @@
+version: 2
+
+updates:
+
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      time: "06:00"
+    open-pull-requests-limit: 10
+    versioning-strategy: increase
+    target-branch: "master"
+    labels:
+      - dependencies
+    ignore:
+      # Chai 5 and later are pure ESM; the tests are compiled to CommonJS and also run on Node.js 18
+      - dependency-name: "chai"
+        update-types: ["version-update:semver-major"]
+    groups:
+      types:
+        dependency-type: "development"
+        patterns:
+          - "@types/*"
+
+  # GitHub Actions
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      time: "06:00"
+    open-pull-requests-limit: 10
+    target-branch: "master"
+    labels:
+      - DevOps
