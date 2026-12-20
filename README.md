@@ -142,7 +142,9 @@ Since Node.js 22.12, `require` can load **some** ESM modules, but there are [doc
 ## Compatibility
 
 * **Node.js**: ≥ 13.2.0 (first version with native `import()` support)
-* **TypeScript**: Fully typed; works in CJS projects.
+* **TypeScript**: Fully typed; works in CJS projects, including TypeScript 7.
+
+TypeScript 7 still transpiles dynamic `import()` to `require()` in projects using `"module": "commonjs"`, so `load-esm` remains useful there.
 
 ---
 
@@ -151,6 +153,7 @@ Since Node.js 22.12, `require` can load **some** ESM modules, but there are [doc
 * **`ERR_REQUIRE_ESM`**: Ensure you’re using `loadEsm(...)` to import the ESM dependency from CJS code.
 * **`No "exports" main defined`**: Some packages only expose ESM entry points. Import them via `load-esm`.
 * **Type declarations**: Use the generic form `loadEsm<typeof import("pkg")>("pkg")` for typed access.
+* **`TS1542: Type import of an ECMAScript module from a CommonJS module must have a 'resolution-mode' attribute`**: TypeScript reports this for `typeof import("pkg")` with `"module": "node16"`. With that setting you can use a plain `await import("pkg")`, see [What about `"module": "node16"` or `"nodenext"`?](#what-about-module-node16-or-nodenext). To keep using `load-esm`, write `typeof import("pkg", { with: { "resolution-mode": "import" } })`.
 * **`ERR_MODULE_NOT_FOUND` for a relative path**: Pass `__filename` as the second argument, see [Loading a local ESM file](#loading-a-local-esm-file).
 * **Top‑level await**: Wrap usage in an async IIFE in CJS.
 
